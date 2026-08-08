@@ -1,0 +1,46 @@
+% Define the bounds for the variables
+Amin = 4; Amax = 8; % Example range for Peak Current
+Bmin = 50; Bmax = 100; % Example range for Pulse on Time
+Cmin = 2; Cmax = 4; % Example range for Powder Concentration
+
+lb = [Amin, Bmin, Cmin]; % Lower bounds
+ub = [Amax, Bmax, Cmax]; % Upper bounds
+
+% Define the objective function (negate MRR to convert maximization to minimization)
+objectiveFunction = @(x) [...
+    -materialRemovalRate(x(1), x(2), x(3)), ... % Maximize MRR (negative for GA)
+    surfaceRoughness(x(1), x(2), x(3)), ...     % Minimize SR
+    toolWearRate(x(1), x(2), x(3))];            % Minimize TWR
+
+% Set the GA options
+options = optimoptions('gamultiobj', ...
+    'PopulationSize', 100, ...
+    'MaxGenerations', 200, ...
+    'CrossoverFraction', 0.8, ...
+    'Display', 'iter');
+
+% Run the Genetic Algorithm
+[x, fval] = gamultiobj(objectiveFunction, 3, [], [], [], [], lb, ub, [], options);
+
+% Display results
+disp('Optimized Values:');
+disp('Peak Current, Pulse on Time, Powder Concentration');
+disp(x);
+disp('Objective Function Values:');
+disp(fval);
+
+% Define the objective functions
+function MRR = materialRemovalRate(A, B, C)
+    % Example equation for Material Removal Rate (modify based on your model)
+    MRR = 0.0111891 + 0.00164542*A + 0.00124066*B + 0.00250531*C - 0.00100073*A*B -0.0020061*A^2 + 0.00197022*B^2 -0.00126343*C^2;
+end
+
+function SR = surfaceRoughness(A, B, C)
+    % Example equation for Surface Roughness (modify based on your model)
+    SR = 4.35245 + 0.1131*A + 0.3053*B - 0.1135*C;
+end
+
+function TWR = toolWearRate(A, B, C)
+    % Example equation for Tool Wear Rate (modify based on your model)
+    TWR = 0.00902609 + 9.07208e-05 *A + 0.00171879*B + 0.00227861*C + 0.000927801*A*C + 0.00147758*B*C - 0.00318788*A^2;
+end
